@@ -1,0 +1,18 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.maliview.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "ScreenAccessor",
+    "LevelRendererTargetsAccessor",
+    "MaliViewLevelRendererMixin",
+    "MaliViewPauseMenuMixin",
+    "RenderPipelinesInvoker",
+    "MaliViewTitleScreenMixin",
+    "MaliViewOptionsScreenMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

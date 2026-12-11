@@ -1,0 +1,102 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version '1.19.4'
+}
+
+version = '0.1.0-alpha'
+group = 'com.maliview'
+
+base {
+    archivesName = 'maliview'
+}
+
+dependencies {
+    minecraft 'com.mojang:minecraft:26.1.2'
+    implementation 'net.fabricmc:fabric-loader:0.20.1'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+processResources {
+    inputs.property "version", project.version
+
+    filesMatching("fabric.mod.json") {
+        expand "version": project.version
+    }
+}
+
+
+repositories {
+    flatDir { dirs "$rootDir/local-maven/org/lwjgl/lwjgl-freetype/3.4.1-mojang-2.15.0.3" }
+    maven {
+        url = uri("$rootDir/local-maven")
+        metadataSources {
+            mavenPom()
+            artifact()
+        }
+    }
+    maven { url = 'https://maven.fabricmc.net/' }
+    maven { url = 'https://libraries.minecraft.net/' }
+    mavenCentral()
+}
+
+tasks.register('probeFreeTypeLocal') {
+    doLast {
+        println "===== REPOSITORY AKTIF ====="
+        repositories.each {
+            println "${it.class.simpleName}: ${it.name}"
+        }
+
+        println "===== UJI RESOLUSI FREETYPE ====="
+        def dep = dependencies.create(
+            'org.lwjgl:lwjgl-freetype:3.4.1-mojang-2.15.0.3'
+        )
+        def cfg = configurations.detachedConfiguration(dep)
+        cfg.resolve().each {
+            println "BERHASIL: ${it.absolutePath}"
+        }
+    }
+}
+
+tasks.register('probeFreeTypeFile') {
+    doLast {
+        def f = file('local-maven/org/lwjgl/lwjgl-freetype/3.4.1-mojang-2.15.0.3/lwjgl-freetype-3.4.1-mojang-2.15.0.3.jar')
+        println "JAR ADA: ${f.exists()}"
+        println "UKURAN: ${f.length()} bytes"
+        println "BISA DIBACA: ${f.canRead()}"
+
+        def zip = new java.util.zip.ZipFile(f)
+        println "JUMLAH ENTRY: ${zip.entries().toList().size()}"
+        zip.close()
+    }
+}
+
+tasks.register('inspectRepositories') {
+    doLast {
+        repositories.eachWithIndex { repo, i ->
+            println "===== REPOSITORY ${i + 1} ====="
+            println "Nama: ${repo.name}"
+            println "Tipe: ${repo.class.name}"
+
+            if (repo.hasProperty('url')) {
+                println "URL: ${repo.url}"
+            }
+
+            if (repo.hasProperty('dirs')) {
+                println "Folder: ${repo.dirs}"
+            }
+        }
+    }
+}
+
+// MaliView: gunakan FreeType lokal untuk compileClasspath
+configurations.configureEach {
+    exclude group: 'org.lwjgl', module: 'lwjgl-freetype'
+}
+
+dependencies {
+    compileOnly files('local-maven/org/lwjgl/lwjgl-freetype/3.4.1-mojang-2.15.0.3/lwjgl-freetype-3.4.1-mojang-2.15.0.3.jar')
+}

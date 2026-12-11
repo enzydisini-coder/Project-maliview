@@ -1,0 +1,17 @@
+.gradle/
+build/
+local-maven/
+*.log
+*.tmp
+*.backup
+*.bak
+probe-*.gradle
+probe-result.txt
+renderer_api_report.txt
+levelrenderer-bytecode.txt
+section-dispatcher-bytecode.txt
+*.class
+*.jar
+.idea/
+.vscode/
+.DS_Store

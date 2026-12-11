@@ -1,0 +1,8 @@
+allprojects {
+    afterEvaluate {
+        println "===== REPOSITORIES: ${project.name} ====="
+        project.repositories.each { repo ->
+            println "REPO: ${repo.name} | ${repo.hasProperty('url') ? repo.url : 'no-url'}"
+        }
+    }
+}
